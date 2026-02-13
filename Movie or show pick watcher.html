@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>What Should I Watch?</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: linear-gradient(135deg, #141e30 0%, #243b55 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: white;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        .header-icon {
+            font-size: 4em;
+            margin-bottom: 15px;
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        h1 {
+            font-size: 3em;
+            margin-bottom: 10px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .subtitle {
+            font-size: 1.2em;
+            opacity: 0.8;
+        }
+        
+        .picker-section {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 25px;
+            padding: 40px;
+            margin-bottom: 30px;
+            text-align: center;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .pick-button {
+            padding: 25px 60px;
+            font-size: 1.8em;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 800;
+            transition: all 0.3s;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.5);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .pick-button:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 15px 40px rgba(102, 126, 234, 0.7);
+        }
+        
+        .pick-button:active {
+            transform: translateY(-3px) scale(1.03);
+        }
+        
+        .pick-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .result-display {
+            margin-top: 35px;
+            min-height: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .result-card {
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0.05));
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 40px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            display: none;
+            animation: slideIn 0.5s ease;
+            max-width: 600px;
+            width: 100%;
+        }
+        
+        .result-card.show {
+            display: block;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: scale(0.8) translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+        
+        .result-type {
+            display: inline-block;
+            padding: 8px 20px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+        
+        .result-title {
+            font-size: 2.5em;
+            font-weight: 800;
+            margin-bottom: 15px;
+            line-height: 1.2;
+        }
+        
+        .result-genre {
+            font-size: 1.1em;
+            opacity: 0.8;
+            margin-bottom: 20px;
+        }
+        
+        .result-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 25px;
+        }
+        
+        .btn-small {
+            padding: 10px 20px;
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .btn-small:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+        
+        .add-section {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 25px;
+            padding: 30px;
+            margin-bottom: 30px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .add-form {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr auto;
+            gap: 12px;
+            align-items: end;
+        }
+        
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .form-group label {
+            margin-bottom: 8px;
+            font-weight: 600;
+            font-size: 0.95em;
+            opacity: 0.9;
+        }
+        
+        input[type="text"],
+        select {
+            padding: 14px 18px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            font-size: 1em;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            transition: all 0.3s;
+        }
+        
+        input::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+        
+        input:focus,
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+            background: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+        }
+        
+        select {
+            cursor: pointer;
+        }
+        
+        select option {
+            background: #243b55;
+            color: white;
+        }
+        
+        .btn {
+            padding: 14px 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 1em;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
+        }
+        
+        .filters {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        
+        .filter-chip {
+            padding: 10px 20px;
+            border-radius: 20px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            background: rgba(255, 255, 255, 0.1);
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+        
+        .filter-chip:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        
+        .filter-chip.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-color: transparent;
+        }
+        
+        .watchlist {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 25px;
+            padding: 30px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .watchlist-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+        
+        .watchlist-title {
+            font-size: 1.8em;
+            font-weight: 700;
+        }
+        
+        .watchlist-count {
+            opacity: 0.7;
+            font-size: 1.1em;
+        }
+        
+        .items-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 15px;
+        }
+        
+        .item-card {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 15px;
+            padding: 20px;
+            transition: all 0.3s;
+            cursor: pointer;
+            position: relative;
+        }
+        
+        .item-card:hover {
+            background: rgba(255, 255, 255, 0.12);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+        }
+        
+        .item-card.watched {
+            opacity: 0.5;
+        }
+        
+        .item-type-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            background: rgba(102, 126, 234, 0.3);
+            border-radius: 15px;
+            font-size: 0.75em;
+            font-weight: 700;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+        
+        .item-title {
+            font-size: 1.2em;
+            font-weight: 700;
+            margin-bottom: 8px;
+            line-height: 1.3;
+        }
+        
+        .item-genre {
+            font-size: 0.9em;
+            opacity: 0.7;
+            margin-bottom: 15px;
+        }
+        
+        .item-actions {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .item-btn {
+            flex: 1;
+            padding: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.85em;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+        
+        .item-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        
+        .item-btn.watched-btn {
+            background: rgba(86, 171, 47, 0.2);
+            border-color: rgba(86, 171, 47, 0.4);
+        }
+        
+        .item-btn.delete-btn {
+            background: rgba(231, 76, 60, 0.2);
+            border-color: rgba(231, 76, 60, 0.4);
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            opacity: 0.6;
+        }
+        
+        .empty-icon {
+            font-size: 4em;
+            margin-bottom: 15px;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .stat-box {
+            background: rgba(255, 255, 255, 0.08);
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .stat-value {
+            font-size: 2.5em;
+            font-weight: 800;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .stat-label {
+            font-size: 0.9em;
+            opacity: 0.7;
+            margin-top: 5px;
+        }
+        
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2.2em;
+            }
+            
+            .picker-section {
+                padding: 25px 20px;
+            }
+            
+            .pick-button {
+                padding: 20px 40px;
+                font-size: 1.4em;
+            }
+            
+            .add-form {
+                grid-template-columns: 1fr;
+            }
+            
+            .result-title {
+                font-size: 1.8em;
+            }
+            
+            .items-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-icon">🎬</div>
+            <h1>What Should I Watch?</h1>
+            <p class="subtitle">Stop scrolling, start watching</p>
+        </header>
+        
+        <div class="stats">
+            <div class="stat-box">
+                <div class="stat-value" id="totalItems">0</div>
+                <div class="stat-label">In Watchlist</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-value" id="unwatchedCount">0</div>
+                <div class="stat-label">Unwatched</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-value" id="watchedCount">0</div>
+                <div class="stat-label">Watched</div>
+            </div>
+        </div>
+        
+        <div class="picker-section">
+            <button class="pick-button" id="pickButton" onclick="pickRandom()">
+                🎲 Pick For Me!
+            </button>
+            
+            <div class="result-display">
+                <div class="result-card" id="resultCard">
+                    <div class="result-type" id="resultType"></div>
+                    <div class="result-title" id="resultTitle"></div>
+                    <div class="result-genre" id="resultGenre"></div>
+                    <div class="result-actions">
+                        <button class="btn-small" onclick="markAsWatched()">Mark as Watched</button>
+                        <button class="btn-small" onclick="pickRandom()">Pick Again</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="add-section">
+            <div class="add-form">
+                <div class="form-group">
+                    <label>Title</label>
+                    <input type="text" id="itemTitle" placeholder="e.g., The Matrix">
+                </div>
+                <div class="form-group">
+                    <label>Type</label>
+                    <select id="itemType">
+                        <option value="Movie">Movie</option>
+                        <option value="TV Show">TV Show</option>
+                        <option value="Documentary">Documentary</option>
+                        <option value="Anime">Anime</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Genre</label>
+                    <input type="text" id="itemGenre" placeholder="e.g., Sci-Fi">
+                </div>
+                <div class="form-group">
+                    <label>&nbsp;</label>
+                    <button class="btn" onclick="addItem()">Add</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="watchlist">
+            <div class="watchlist-header">
+                <div>
+                    <div class="watchlist-title">Your Watchlist</div>
+                    <div class="watchlist-count" id="listCount">0 items</div>
+                </div>
+            </div>
+            
+            <div class="filters">
+                <div class="filter-chip active" onclick="filterItems('all')">All</div>
+                <div class="filter-chip" onclick="filterItems('unwatched')">Unwatched</div>
+                <div class="filter-chip" onclick="filterItems('Movie')">Movies</div>
+                <div class="filter-chip" onclick="filterItems('TV Show')">TV Shows</div>
+                <div class="filter-chip" onclick="filterItems('Documentary')">Documentaries</div>
+                <div class="filter-chip" onclick="filterItems('Anime')">Anime</div>
+            </div>
+            
+            <div class="items-grid" id="itemsGrid"></div>
+        </div>
+    </div>
+    <script>
+        let watchlist = JSON.parse(localStorage.getItem('watchlist')) || [];
+        let currentFilter = 'all';
+        let currentPick = null;
+        // Add sample data on first load
+        if (watchlist.length === 0) {
+            watchlist = [
+                { id: 1, title: 'Inception', type: 'Movie', genre: 'Sci-Fi', watched: false },
+                { id: 2, title: 'Breaking Bad', type: 'TV Show', genre: 'Drama', watched: false },
+                { id: 3, title: 'Planet Earth', type: 'Documentary', genre: 'Nature', watched: false },
+                { id: 4, title: 'Spirited Away', type: 'Anime', genre: 'Fantasy', watched: false },
+                { id: 5, title: 'The Dark Knight', type: 'Movie', genre: 'Action', watched: false }
+            ];
+            saveData();
+        }
+        // Initialize
+        function init() {
+            renderItems();
+            updateStats();
+        }
+        // Add item
+        function addItem() {
+            const title = document.getElementById('itemTitle').value.trim();
+            const type = document.getElementById('itemType').value;
+            const genre = document.getElementById('itemGenre').value.trim();
+            
+            if (!title) {
+                alert('Please enter a title');
+                return;
+            }
+            
+            const item = {
+                id: Date.now(),
+                title: title,
+                type: type,
+                genre: genre || 'General',
+                watched: false
+            };
+            
+            watchlist.push(item);
+            saveData();
+            
+            // Clear inputs
+            document.getElementById('itemTitle').value = '';
+            document.getElementById('itemGenre').value = '';
+            
+            renderItems();
+            updateStats();
+        }
+        // Pick random
+        function pickRandom() {
+            const unwatched = watchlist.filter(item => !item.watched);
+            
+            if (unwatched.length === 0) {
+                alert('No unwatched items! Add something to your watchlist.');
+                return;
+            }
+            
+            // Random selection with animation delay
+            const button = document.getElementById('pickButton');
+            button.disabled = true;
+            button.textContent = '🎲 Picking...';
+            
+            setTimeout(() => {
+                const randomIndex = Math.floor(Math.random() * unwatched.length);
+                currentPick = unwatched[randomIndex];
+                
+                displayResult(currentPick);
+                
+                button.disabled = false;
+                button.textContent = '🎲 Pick For Me!';
+            }, 500);
+        }
+        // Display result
+        function displayResult(item) {
+            document.getElementById('resultType').textContent = item.type;
+            document.getElementById('resultTitle').textContent = item.title;
+            document.getElementById('resultGenre').textContent = item.genre;
+            document.getElementById('resultCard').classList.add('show');
+        }
+        // Mark as watched
+        function markAsWatched() {
+            if (currentPick) {
+                const item = watchlist.find(i => i.id === currentPick.id);
+                if (item) {
+                    item.watched = true;
+                    saveData();
+                    renderItems();
+                    updateStats();
+                    document.getElementById('resultCard').classList.remove('show');
+                    currentPick = null;
+                }
+            }
+        }
+        // Toggle watched status
+        function toggleWatched(id) {
+            const item = watchlist.find(i => i.id === id);
+            if (item) {
+                item.watched = !item.watched;
+                saveData();
+                renderItems();
+                updateStats();
+            }
+        }
+        // Delete item
+        function deleteItem(id) {
+            if (confirm('Remove this from your watchlist?')) {
+                watchlist = watchlist.filter(i => i.id !== id);
+                saveData();
+                renderItems();
+                updateStats();
+            }
+        }
+        // Filter items
+        function filterItems(filter) {
+            currentFilter = filter;
+            
+            document.querySelectorAll('.filter-chip').forEach(chip => {
+                chip.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            renderItems();
+        }
+        // Render items
+        function renderItems() {
+            const container = document.getElementById('itemsGrid');
+            
+            // Filter items
+            let filtered = watchlist;
+            if (currentFilter === 'unwatched') {
+                filtered = watchlist.filter(i => !i.watched);
+            } else if (currentFilter !== 'all') {
+                filtered = watchlist.filter(i => i.type === currentFilter);
+            }
+            
+            if (filtered.length === 0) {
+                container.innerHTML = '<div class="empty-state"><div class="empty-icon">📺</div><p>No items to show. Add something to watch!</p></div>';
+                return;
+            }
+            
+            container.innerHTML = filtered.map(item => `
+                <div class="item-card ${item.watched ? 'watched' : ''}">
+                    <div class="item-type-badge">${item.type}</div>
+                    <div class="item-title">${item.title}</div>
+                    <div class="item-genre">${item.genre}</div>
+                    <div class="item-actions">
+                        <button class="item-btn watched-btn" onclick="toggleWatched(${item.id})">
+                            ${item.watched ? '↩ Unwatched' : '✓ Watched'}
+                        </button>
+                        <button class="item-btn delete-btn" onclick="deleteItem(${item.id})">Delete</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+        // Update stats
+        function updateStats() {
+            const unwatched = watchlist.filter(i => !i.watched).length;
+            const watched = watchlist.filter(i => i.watched).length;
+            
+            document.getElementById('totalItems').textContent = watchlist.length;
+            document.getElementById('unwatchedCount').textContent = unwatched;
+            document.getElementById('watchedCount').textContent = watched;
+            document.getElementById('listCount').textContent = `${watchlist.length} item${watchlist.length !== 1 ? 's' : ''}`;
+        }
+        // Save data
+        function saveData() {
+            localStorage.setItem('watchlist', JSON.stringify(watchlist));
+        }
+        // Initialize on load
+        window.onload = init;
+    </script>
+</body>
+</html>
